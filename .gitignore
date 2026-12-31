@@ -4,6 +4,7 @@
 !/README.md
 !/data/
 !/data/requests.csv
+!/data/opencode_session.csv
 !/docs/
 !/docs/method.md
 !/scripts/
@@ -11,3 +12,4 @@
 !/assets/
 !/assets/readme/
 !/assets/readme/decode.svg
+!/assets/readme/long_context.svg
