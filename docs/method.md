@@ -52,7 +52,8 @@
 ## 对照与并发测试明细
 
 - **18 道混合题**：单路零缓存，`seed=742091`、`temperature=0.7`，总输出 44,414 token。合计 408.4 TPS，中位数 433.8 TPS，最低 346.0 TPS，12 题超过 400 TPS；9 道客观题严格通过 8 题，剩余 1 题算对但多写了前缀。
-- **8 道实务题盲评**：零缓存，`seed=651704`、`temperature=0.7`，满分 24。加速版 421.7 TPS、最终字段 8/8、正文 18/24；同卡原版 `Uncensored` 196.2 TPS、最终字段 7/8、正文 20/24；同底座未裁剪八专家版最终字段 8/8、正文 21/24。加速版失分分布在 `kiosk` 的 SQL 次要解释、`glare` 的黑屏读数与反射量混淆、`shift_mix` 的实际值与假设值混淆、`moving_sum` 的示例代码语法与 `sum` 参数错误、`room_minutes` 的峰值查询边界漏算第 59 分钟，以及 `manual_focus` 的 `tabindex="-1"` 解释不严谨。
+- **8 道实务题盲评**：零缓存，`seed=651704`、`temperature=0.7`，满分 24。加速版 421.7 TPS、最终字段 8/8、正文 18/24；同卡此前优化的 `Radiance` 分支 `Uncensored` 为 196.2 TPS、最终字段 7/8、正文 20/24，该对照本身已启用 `IQ4R-V4` 量化、`i4r` KV 和 `DFlash2` 投机解码等优化，并非未调优基线；同底座未裁剪八专家版最终字段 8/8、正文 21/24。加速版失分分布在 `kiosk` 的 SQL 次要解释、`glare` 的黑屏读数与反射量混淆、`shift_mix` 的实际值与假设值混淆、`moving_sum` 的示例代码语法与 `sum` 参数错误、`room_minutes` 的峰值查询边界漏算第 59 分钟，以及 `manual_focus` 的 `tabindex="-1"` 解释不严谨。
+- **外部常规速度参考**：由于测试提示词和量化条件不同，以下公开数字仅作量级参考。[Radeon Arena 单卡 W7900 实测](https://radeon-arena.com/blog/model-qwen4-35b-a3b/) 中 `llama.cpp` 跑 `UD-Q4_K_M` 为 53.8 TPS，常规 `Radiance` 跑 `IQ4R-V4` 为 98.6 TPS；[Niko1221/Strata#9371](https://github.com/Niko1221/Strata/pull/9371) 中同代 `RX 7900 XTX` 常规 `Strata` 为 106.1–117.0 TPS。
 - **46 路并发**：Radiance 批量引擎跑 180 条整批 996.6 TPS；跑 288 条合计 366,092 输出 token，整批 1,163.2 TPS，288 条全部自然结束，单路中位数 28.7 TPS，首字延迟中位数 225.8 ms，最大 1,628.1 ms。
 - **256K 单次长文检索**：单路零缓存实读 263,286 token，预填充 44.36 秒，短输出 117 token 解码 448.6 TPS，端到端 44.79 秒通过；批量零缓存实读 263,350 token，短输出 90 token，端到端 74.29 秒通过。
 - **尚未覆盖的测试**：未跑困惑度 PPL、公开标准榜单如 MMLU / HumanEval / LiveCodeBench / SWE-bench、拒答率量化对比，以及 76k 以上长上下文持续数千 token 输出的批量稳定性测试。
