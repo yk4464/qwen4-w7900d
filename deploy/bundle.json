@@ -1,0 +1,118 @@
+{
+  "default": "radiance",
+  "dual": {
+    "batch": {
+      "batch": 368,
+      "clients": 46,
+      "headroom": 448,
+      "kv": "i4r",
+      "temperature": 0.7
+    },
+    "solo": {
+      "env": {
+        "STRATA_EMBED_VRAM": "0",
+        "STRATA_HIP_EARLY": "1",
+        "STRATA_HIP_LEVELS": "1",
+        "STRATA_MTP_2TIER_VOCAB": "1",
+        "STRATA_MTP_HIP_PRIO": "1",
+        "STRATA_MTP_SLIM": "1",
+        "STRATA_PF_ALIAS": "1",
+        "STRATA_PREFILL_RING": "32",
+        "STRATA_Q4_RAW_HOST": "1",
+        "STRATA_Q6_PACKED": "1",
+        "STRATA_Q6_RAW_HOST": "1",
+        "STRATA_Q8_INPLACE": "0",
+        "STRATA_Q8_PACKED": "0",
+        "STRATA_ROPE_TABLE_SKIP": "1",
+        "STRATA_SELECT_LONG": "1",
+        "STRATA_SPEC_COST": "1",
+        "STRATA_SPEC_FIXED": "1",
+        "STRATA_SPEC_FIXED_TABLE": "6.056,6.249,6.929,7.836,8.508,9.362,10.365,15.773",
+        "STRATA_VERIFY_EARLY_PLE_FLAG": "1",
+        "STRATA_XTX_ATTN_ALL_SHORT": "1",
+        "STRATA_XTX_DRAFT_PREFIX": "1",
+        "STRATA_XTX_DRAFT_SIGN59": "1",
+        "STRATA_XTX_FIXED_K63": "6",
+        "STRATA_XTX_FIXED_K63_PLAN": "5555555556577757885888677756766666655555",
+        "STRATA_XTX_FIXED_K63_REF": "8",
+        "STRATA_XTX_HC_TWO62": "1",
+        "STRATA_XTX_HEAD_REFINE": "1",
+        "STRATA_XTX_HEAD_REFINE_FAST": "4",
+        "STRATA_XTX_HEAD_ROW": "1",
+        "STRATA_XTX_HEAD_SUBSPACE": "1",
+        "STRATA_XTX_MTP_GU_ORDER63": "1",
+        "STRATA_XTX_MTP_Q462": "all",
+        "STRATA_XTX_MTP_SINGLE62": "1",
+        "STRATA_XTX_OUT_MEET": "1",
+        "STRATA_XTX_PF16_61": "1",
+        "STRATA_XTX_PF_GDN62": "1",
+        "STRATA_XTX_PF_HC62": "1",
+        "STRATA_XTX_PF_SHARED62": "1",
+        "STRATA_XTX_PLE_EARLY2": "1",
+        "STRATA_XTX_PROMPT_SKIP": "1",
+        "STRATA_XTX_Q3_DOWN_DPP61": "1",
+        "STRATA_XTX_Q3_DOWN_PAIR": "0",
+        "STRATA_XTX_Q4_DENSE": "1",
+        "STRATA_XTX_Q4_NIBBLE": "1",
+        "STRATA_XTX_Q4_NIBBLE_SCOPE": "all",
+        "STRATA_XTX_Q4_PLANES": "1",
+        "STRATA_XTX_Q4_T8_EARLY": "1",
+        "STRATA_XTX_Q4_T8_PLANE": "1",
+        "STRATA_XTX_Q6_DENSE": "0",
+        "STRATA_XTX_ROUTER59": "1",
+        "STRATA_XTX_T8_EARLY62": "1",
+        "STRATA_XTX_T8_WAVE62": "1"
+      },
+      "min_p": 0.5,
+      "park_min": 4096,
+      "prefill": 2048,
+      "spec": 7,
+      "temperature": 0.7
+    }
+  },
+  "engines": {
+    "radiance": {
+      "agent": {
+        "archive": [
+          "Qwen4-DF2-Agent-2121.tar.xz",
+          7308120,
+          "eb77e9a9ef21b67324f06f9b078265cd279b41052ab3201136bbd135b836f713"
+        ],
+        "converter_plugins": [
+          "Qwen4-Radiance-2.12.1-gfx1100.tar.xz",
+          21450100,
+          "609bd0d667b448deac94d756016c2ca9fbb814119a2075f6dd41a22f15040ad7"
+        ],
+        "packed_sha256": "277e126e44f27dd9c5ae5b27e96ba98af7e1cd5fa4fda5dfbe59c73a3a10622b",
+        "weights": [
+          "quant-mind/Qwen4-35B-A3B-Dflash2-Uncensored-Agent",
+          "f262c6699cda57acbd9230e90fd079b458ce2e50",
+          "model.safetensors",
+          790326352,
+          "8cee149f1f954958cba8750652266c45e9f6e18d73b5f0606b650bde41ac1255"
+        ]
+      },
+      "archive": [
+        "Qwen4-Radiance-2.14.0-gfx1100.tar.xz",
+        19987672,
+        "4a69de0a35cf08f53e36043c3de4e5507c34bdd2d013ac4d3b00dd86f5b2ac7e"
+      ],
+      "options": {
+        "version": "2.14.0"
+      }
+    },
+    "strata": {
+      "archive": [
+        "Qwen4-Strata-59d75e2d1eb1-gfx1100.tar.xz",
+        18529252,
+        "9405369c926b5a4511eb792eff3e3d98c518257fc8d63b85e6dfa4b4dc6a55d4"
+      ],
+      "options": {}
+    }
+  },
+  "http": [
+    "Qwen4-http-py312.tar.xz",
+    2341864,
+    "4168f4f6aba5521fc3b19752254d67a11b7fc8b1af37e67b6e7574d954011635"
+  ]
+}

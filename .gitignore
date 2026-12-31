@@ -1,4 +1,4 @@
-# 只跟踪经过脱敏审阅的统计材料。
+# 只跟踪审阅过的统计材料、源码补丁与部署参考脚本。
 *
 !/.gitignore
 !/README.md
@@ -7,9 +7,28 @@
 !/data/opencode_session.csv
 !/docs/
 !/docs/method.md
+!/docs/reproduce.md
 !/scripts/
 !/scripts/report.py
 !/assets/
 !/assets/readme/
 !/assets/readme/decode.svg
 !/assets/readme/long_context.svg
+!/patches/
+!/patches/strata-w7900d.patch
+!/deploy/
+!/deploy/bundle.json
+!/deploy/__main__.py
+!/deploy/dual_process.py
+!/deploy/fast_dispatch.py
+!/deploy/q4engines.py
+!/deploy/q4runtime.py
+!/deploy/q4_collector.py
+!/deploy/q4_relay.py
+!/deploy/q4_sample.py
+!/deploy/assets/
+!/deploy/assets/prepare_gsq.py
+!/deploy/assets/solo_assets.py
+!/deploy/assets/official_mtp.py
+!/deploy/assets/gsq_files.json
+!/deploy/assets/draft81.bin

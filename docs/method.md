@@ -1,83 +1,72 @@
-# 硬件架构、优化配置与统计口径
+# 硬件配置、优化细节与统计口径
 
-[返回首页](../README.md)　[服务端 14 条数据](../data/requests.csv)　[OpenCode 39 步数据](../data/opencode_session.csv)
+[返回首页](../README.md)　[完整长对话数据](../data/opencode_session.csv)　[服务端 14 条数据](../data/requests.csv)
 
-## 硬件与软件栈
+## 硬件与软件环境
 
-- **GPU**：AMD Radeon PRO W7900D 48 GB（`gfx1100`，`Card Model: 0x744b`，96 CU，标称显存带宽 864 GB/s），可用显存约 47.98 GiB；双引擎共驻实测占用 **47.35 / 47.98 GiB**。
-- **主机**：AMD EPYC 9334（32 核），主机内存 503 GiB。
-- **环境**：ROCm 7.2.4（`clang-22` / `hipcc`），Python 3.12.3。
+- **GPU**：AMD Radeon PRO W7900D 48 GB，架构 `gfx1100`，96 CU，标称显存带宽 864 GB/s，可用显存 47.98 GiB；双引擎共驻时实测占用 47.35 GiB。
+- **主机**：AMD EPYC 9334 32 核，内存 503 GiB。
+- **软件栈**：ROCm 7.2.4、`clang-22` / `hipcc`、Python 3.12.3。
 
-## 双引擎共驻架构
+## 双引擎共驻与分流
 
-单卡同时常驻两套推理引擎，前置 `fast_dispatch.py` 网关（端口 18000）：
+同一张显卡常驻两套引擎，前端由 `fast_dispatch.py` 网关监听 18000 端口：
 
-| 角色 | 引擎 | 对外模型标识 | 核心权重 | KV / 并发配置 |
+| 角色 | 引擎 | 对外模型名 | 权重 | 主要参数 |
 | --- | --- | --- | --- | --- |
-| 单路（`solo`） | 定制 Strata（移植自 XTX 96 CU 分支） | `Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL` | `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `Q3_K_XL`（标准 `pack`）+ 主存 `ngram-Q8_0` | `int8` KV，`max-context 270336`，`prompt-cache 4`，会话缓存 2048 MiB / 4 槽 |
-| 批量（`batch`） | Radiance 2.14.0 | `Qwen4-35B-A3B-Uncensored` | `davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2` + `Dflash2-Uncensored-Agent` 草稿 | `i4r` KV，`max-model-len 270336`，`clients=46`，`batch=368`，关闭前缀缓存 |
+| 单路 | 定制 Strata | `Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL` | `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` 的 `Q3_K_XL` 标准 `pack`，加主存 `ngram-Q8_0` | `int8` KV，最大上下文 `270336`，会话缓存 2048 MiB / 4 槽 |
+| 批量 | Radiance 2.14.0 | `Qwen4-35B-A3B-Uncensored` | `davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2`，替换草稿为 `Dflash2-Uncensored-Agent` | `i4r` KV，最大上下文 `270336`，并发 46，批大小 368，关闭前缀缓存 |
 
-Auto 路由规则（`Qwen4-35B-A3B-Auto`）：引擎空闲时为首条到达的请求等待 **10 ms**；窗口内无其他并发请求则送单路 Strata，否则或已有请求在运行时送批量 Radiance。由于两套引擎权重不同且 Radiance 侧关闭了前缀缓存，并发切流会触发重新 prefill，并可能引入轻微的输出风格差异。
+使用 `Qwen4-35B-A3B-Auto` 时，空闲状态下的首条请求会等待 10 ms。窗口内没有其他并发请求就送往 Strata 单路；已有请求在运行或窗口内来了并发请求，就分流给 Radiance 批量引擎。两套引擎权重不同，且 Radiance 侧关闭了前缀缓存，并发切流会触发重新输入处理。
 
-## 单路核心优化项（对应部署配置 `64v`）
+## 单路部署的关键改动
 
-默认部署包（`bundle.json`）实际启用的单路关键策略如下（并非 FP16/BF16 无损）：
+默认部署包 `bundle.json` 中实际启用的单路策略如下，属于有损加速方案：
 
-1. **量化与权重放置**：使用 `Q3_K_XL` 主干与标准专家目录（`expert_pack="pack"`），21.76 GB 的 `ngram-Q8_0` 表驻留主机内存，避免挤占单卡显存。
-   - *说明*：实验过程中另测过更激进的 `Q3_K_XXS`/`Q2_K` 混合专家包（`pack-xxs63-q2k`，约 10.89 GiB），虽可将批量共享缓存扩得更大，但实务题出现 2 次 16,384 token 截断且质量退步更明显，**未选为默认部署**。
-2. **按层固定 MoE 专家路由裁剪**：启用 `STRATA_XTX_FIXED_K63=6`（对比原版参考值 `8`），逐层计划 `STRATA_XTX_FIXED_K63_PLAN="5555555556577757885888677756766666655555"`。40 层每层固定激活 **5–8 个专家**（5 专家 18 层、6 专家 9 层、7 专家 8 层、8 专家 5 层，均值 **6.00**），以换取显存带宽节省。
-3. **投机解码**：加载官方稠密 MTP 草稿与 81,920 词双层草稿词表（`--spec 7`，`--spec-min-p 0.5`，`temperature=0.7`）。
-4. **KV 与缓存**：`--kv int8`，`--max-context 270336`，`--prefill 2048`，`--conversation-cache-mib 2048`，`--conversation-cache-min-tokens 4096`。
-5. **定制 HIP 内核与调度开关**：启用约 50 项 `STRATA_*` / `STRATA_XTX_*` 开关（含 `Q4_DENSE`/`Q4_PLANES`/`Q4_NIBBLE`、`Q4_T8_PLANE`/`EARLY`、`HEAD_REFINE`/`SUBSPACE`/`ROW`、`MTP_2TIER_VOCAB`/`SLIM`/`Q462`/`SINGLE62`/`GU_ORDER63`、`PF_SHARED62`/`HC62`/`GDN62`/`PF16_61`、`Q3_DOWN_DPP61`、`HC_TWO62`、`OUT_MEET`、`ROUTER59`、`DRAFT_SIGN59`、`ATTN_ALL_SHORT`、`SELECT_LONG` 等）。
+- **权重与内存布局**：采用 `Q3_K_XL` 主干和标准专家目录 `expert_pack="pack"`，21.76 GB 的 `ngram-Q8_0` 表驻留主机内存。实验里另测过更激进的 `Q3_K_XXS` 与 `Q2_K` 混合专家包 `pack-xxs63-q2k`，但实务题里出现了 2 次 16,384 token 截断且质量退步更大，没有选为默认。
+- **按层固定激活专家数**：启用 `STRATA_XTX_FIXED_K63=6`，参考值原为 8。逐层计划 `STRATA_XTX_FIXED_K63_PLAN` 为 `5555555556577757885888677756766666655555`，40 层中激活 5 个专家的 18 层、6 个的 9 层、7 个的 8 层、8 个的 5 层，均值 6.00。
+- **投机解码**：加载官方稠密 MTP 草稿和 81,920 词双层草稿词表，参数为 `--spec 7`、`--spec-min-p 0.5`、`temperature=0.7`。
+- **缓存与预填充**：`--kv int8`、`--max-context 270336`、`--prefill 2048`、`--conversation-cache-mib 2048`、`--conversation-cache-min-tokens 4096`。
+- **定制内核开关**：启用约 50 项 `STRATA_*` 与 `STRATA_XTX_*` 开关，涉及 `Q4_DENSE`、`Q4_PLANES`、`Q4_NIBBLE`、`Q4_T8_PLANE`、`HEAD_REFINE`、`HEAD_SUBSPACE`、`MTP_2TIER_VOCAB`、`MTP_SLIM`、`MTP_Q462`、`MTP_SINGLE62`、`PF_SHARED62`、`PF_HC62`、`PF_GDN62`、`PF16_61`、`Q3_DOWN_DPP61`、`HC_TWO62`、`OUT_MEET`、`ROUTER59`、`DRAFT_SIGN59`、`ATTN_ALL_SHORT`、`SELECT_LONG` 等。
 
-> **已知未公开部分**：定制 Strata 补丁源码、内核实现与完整部署包未随本仓库发布。
+对应源码补丁、部署脚本和复现步骤已收录于 [patches/strata-w7900d.patch](../patches/strata-w7900d.patch)、[deploy/](../deploy/) 和 [docs/reproduce.md](reproduce.md)；预编译二进制包和模型权重未入库。
 
-## 两套数据集的统计口径
+## 数据来源与统计口径
 
-仓库内同时保存了两份来源不同、各自独立校验的脱敏 CSV，均未做去极值、插值或平滑：
+两份 CSV 独立保存、各自校验，均保留原始记录。
 
-### 1. `data/requests.csv`（服务端精确口径，14 条）
+### `data/opencode_session.csv`
 
-- 对应同一段 OpenCode 连续使用记录的前半段（`A01–A14`），按 HTTP 200、输入 ≥ 16,384 token 筛选；另有 1 次短请求（输入 474、输出 3）和 1 次 HTTP 499 未纳入。
-- 字段：`engine`（`solo` / `batch`）、`input_tokens`、`output_tokens`（含思考和正文）、`decode_tps`（直接取服务端引擎报告的生成阶段速度）、`server_first_ms`、`client_first_ms`、`client_total_ms`。
+来自同一段 OpenCode `xhigh` 连续对话，共 39 轮，其中 38 轮完成、最后 1 轮因复读循环被手动中止。对话内容为联网调研、资料核验和浏览器查价，不含代码开发任务。
 
-### 2. `data/opencode_session.csv`（客户端全过程记录，39 步）
+- `context_tokens` 等于 `new_input_tokens` 加 `cache_read_tokens`；`total_gen_tokens` 等于 `output_tokens` 加 `reasoning_tokens`。38 轮完成请求的思考 token 占比为 82.7%。
+- 为了剔除网页抓取和浏览器操作的等待时间，`ttft_ms` 取首个输出分片创建时刻减去消息创建时刻；`decode_ms` 取最后一个思考或正文分片更新时刻减去首个分片创建时刻；`decode_tps` 按 `total_gen_tokens / (decode_ms / 1000)` 计算。
+- `cache_read_tokens >= 16,384` 的 30 轮计为缓存复用轮，解码中位数 415.0 TPS，加权 410.2 TPS，首字延迟中位数 1,570 ms。
+- 与 `data/requests.csv` 重叠的前 14 轮里，客户端与服务端的 `decode_tps` 最大相对偏差为 +1.02%。
+- `note` 列标记了四个异常或状态节点：前两轮为冷启动；`159,938` token 处第 2 个搜索调用的 JSON 参数末尾混入 `</parameter></function></tool_call>` 闭合标签并报错，下轮恢复；`164k–193k` 区间停顿约 4 分钟并伴随两次未发请求的模型切换操作，导致缓存清空并触发全量重算，其中 4 轮解码降到 120.6–246.2 TPS，因客户端未保留网关路由日志，无法确认该时段是否切去了批量引擎；最后一轮超过 `204,614` token 后在未登录网页场景陷入 56,423 字符思考复读且无正文输出，151.2 秒后被手动中止。
 
-- 只读导出自同一段 OpenCode 会话（`A01–A39`，`variant: xhigh`，任务内容为多轮联网调研、文档核验与浏览器查价，不含代码开发/重构任务），不含对话原文、路径、URL 令牌或密钥。
-- 口径：
-  - `context_tokens = new_input_tokens + cache_read_tokens`；`total_gen_tokens = output_tokens + reasoning_tokens`。
-  - 为剥离工具执行耗时（如网页抓取、浏览器操作），`ttft_ms` 取首个输出分片创建时间戳减去消息创建时间戳；`decode_ms` 取最后一个 `reasoning`/`text` 分片更新时间减去首个分片创建时间；`decode_tps = total_gen_tokens / (decode_ms / 1000)`。
-  - 在与 `data/requests.csv` 重叠的 `A01–A14` 上，客户端与服务端 `decode_tps` 最大相对偏差为 **+1.02%**（`A07`：524.1 vs 518.8 TPS）。
-- 特殊标记（`note` 列）：
-  - `initial_batch`（`A01`）、`initial_solo`（`A02`）：会话初期冷启动。
-  - `tool_json_tag_leak`（`A27`，`159,938` token）：同轮第 2 个搜索调用的 JSON 参数末尾混入 XML 闭合标签（`</parameter></function></tool_call>`）触发报错，下轮恢复。
-  - `cache_reset`（`A29–A34`，`164k–193k`）：会话停顿约 4 分钟并伴随两次手动模型切换指令（未产生独立请求）后，`cache_read` 骤降至 5,616 再连续 5 步归零，触发全量 prefill（TTFT 27.7–120.1 秒）；其中 `A30–A33` 纯解码降至 120.6–246.2 TPS（客户端库无网关后端路由日志，未独立确认该时段是否切至批量引擎）。
-  - `loop_interrupted_56k_reasoning`（`A39`，`>204,614` token）：面对未登录网页的“再调 API vs 直接回答”二选一边界，推理陷入 56,423 字符复读死循环、正文输出 0 字符，耗时 151.2 秒后被手动中止。
+### `data/requests.csv`
 
-## 质量盲评与对照测试细目
+对应上述会话前半段 14 条成功长请求的服务端日志，按 HTTP 200 且输入不少于 16,384 token 筛选；另有 1 条 474 token 短请求和 1 条 HTTP 499 未计入。字段中 `decode_tps` 直接取服务端报告值，Strata 单路占 13 条，Radiance 批量占 1 条。
 
-来自 Codex 验收会话对同一 `64v` 部署配置的记录：
+## 对照与并发测试明细
 
-- **18 道混合题**（单路零缓存，`seed=742091, T=0.7`，共 44,414 out）：合计 408.4 TPS，中位 433.8 TPS，最低 346.0 TPS（12/18 >400 TPS）；9 道客观题严格通过 8/9（1 题算对但多写前缀）。
-- **8 道实务题盲评**（`seed=651704, T=0.7`，零缓存，满分 24）：
-  - 加速版 `64v`（421.7 TPS，最终字段 8/8）：**18/24**
-  - 同卡原版 `Uncensored`（196.2 TPS，最终字段 7/8）：**20/24**
-  - 同底座未裁剪八专家版（最终字段 8/8）：**21/24**
-  - 加速版具体失分点：`kiosk`（SQL 次要解释错误，`COUNT(note)` 逻辑及 SQLite `WITH` 表述不严谨）、`glare`（混淆黑屏读数与反射量）、`shift_mix`（混淆实际值与假设值）、`moving_sum`（Minimal fix 示例代码语法与 `sum` 参数错误）、`room_minutes`（峰值查询漏算第 59 分钟）、`manual_focus`（`tabindex="-1"` 解释不严谨）。
-- **46 路并发压测**（Radiance 批量引擎）：180 条整批 996.6 TPS；288 条（366,092 out，314.74 s）整批 **1,163.2 TPS**，288/288 自然结束无复读，单路中位 28.7 TPS、最低 18.9 TPS，TTFT 中位 225.8 ms / 最大 1,628.1 ms。
-- **256K 单次长文检索**（零缓存）：单路实读 263,286 token（prefill 44.36 s = 5,935.4 TPS；117 out 解码 448.6 TPS；端到端 44.79 s）通过；批量实读 263,350 token（90 out，端到端 74.29 s）通过。
-- **明确未测试项**：无 PPL（困惑度）、无标准公开基准（MMLU / HumanEval / LiveCodeBench / SWE-bench）、无拒答率量化对比、无 >76K 长上下文下持续数千 token 输出的批量稳定性测试。
+- **18 道混合题**：单路零缓存，`seed=742091`、`temperature=0.7`，总输出 44,414 token。合计 408.4 TPS，中位数 433.8 TPS，最低 346.0 TPS，12 题超过 400 TPS；9 道客观题严格通过 8 题，剩余 1 题算对但多写了前缀。
+- **8 道实务题盲评**：零缓存，`seed=651704`、`temperature=0.7`，满分 24。加速版 421.7 TPS、最终字段 8/8、正文 18/24；同卡原版 `Uncensored` 196.2 TPS、最终字段 7/8、正文 20/24；同底座未裁剪八专家版最终字段 8/8、正文 21/24。加速版失分分布在 `kiosk` 的 SQL 次要解释、`glare` 的黑屏读数与反射量混淆、`shift_mix` 的实际值与假设值混淆、`moving_sum` 的示例代码语法与 `sum` 参数错误、`room_minutes` 的峰值查询边界漏算第 59 分钟，以及 `manual_focus` 的 `tabindex="-1"` 解释不严谨。
+- **46 路并发**：Radiance 批量引擎跑 180 条整批 996.6 TPS；跑 288 条合计 366,092 输出 token，整批 1,163.2 TPS，288 条全部自然结束，单路中位数 28.7 TPS，首字延迟中位数 225.8 ms，最大 1,628.1 ms。
+- **256K 单次长文检索**：单路零缓存实读 263,286 token，预填充 44.36 秒，短输出 117 token 解码 448.6 TPS，端到端 44.79 秒通过；批量零缓存实读 263,350 token，短输出 90 token，端到端 74.29 秒通过。
+- **尚未覆盖的测试**：未跑困惑度 PPL、公开标准榜单如 MMLU / HumanEval / LiveCodeBench / SWE-bench、拒答率量化对比，以及 76k 以上长上下文持续数千 token 输出的批量稳定性测试。
 
-## AI 自主优化说明
+## 辅助说明
 
-整套工程（Strata XTX 分支移植 W7900D 96 CU、按层专家裁剪规划、50 余项 HIP 内核与调度开关调试、双引擎同卡共驻与 Auto 网关、盲评测试、监控页与本仓库初始整理）均由 **GPT-6.3 Astra** 及其子代理自主完成。跨关联 Codex 会话累计消耗约 **17.67 亿 token**（其中前置探索会话 `01a2c81e` 含 287 个子代理约 13.87 亿 token；续写收尾会话 `01a2cd96` 含 24 个子代理约 2.38 亿 token；另有侧会话约 1.42 亿 token）。人工仅提供方向约束、运行确认与少数纠偏。
+本项目使用 GPT-6.3 Astra 辅助优化推理。
 
 ## 本地复算
 
-在仓库根目录使用 Python 3.10 或更高版本，无需第三方包，不访问网络或推理服务：
+在仓库根目录使用 Python 3.10 及以上版本，不依赖第三方包，也不访问网络：
 
 ```bash
 python scripts/report.py --check
 ```
 
-脚本读取两份 CSV，分别打印服务端 14 条与 OpenCode 39 步（含缓存复用步与分段统计）的汇总结果，并逐字节校验 `assets/readme/decode.svg` 和 `assets/readme/long_context.svg`。使用 `--write-chart` 可从 CSV 重新生成两张 SVG 图表。
+该命令会读取两份 CSV，打印服务端 14 条和长对话 39 轮的汇总统计，并逐字节校验两张 SVG。加上 `--write-chart` 可从 CSV 重新生成图表。

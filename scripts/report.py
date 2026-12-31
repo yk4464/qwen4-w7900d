@@ -242,17 +242,15 @@ def describe_session(rows):
 
 
 def long_context_scatter(rows):
-    """绘制 OpenCode 完整 17k–204.6k 解码速度与 A39 中断边界。"""
+    """绘制 OpenCode 完整 17k–204.6k 解码速度散点图。"""
     completed = [r for r in rows if r.finish != "interrupted"]
     cached = [r for r in completed if r.is_cached]
     cold = [r for r in completed if not r.is_cached]
     mid = median(r.tps for r in cached)
     highest = max(cached, key=lambda r: r.tps)
-    lowest_cold = min(cold, key=lambda r: r.tps)
     longest = max(completed, key=lambda r: r.context)
-    leak = next(r for r in completed if r.note == "tool_json_tag_leak")
     ink, muted, grid = "#17283B", "#53657A", "#D7E0E9"
-    blue, orange, red = "#145CCE", "#B24E12", "#A61C1C"
+    blue, orange = "#145CCE", "#B24E12"
     left, right, top, bottom = 112, 1130, 122, 514
     xmax, ymax = 210_000, 600
 
@@ -265,9 +263,9 @@ def long_context_scatter(rows):
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="615" '
         'viewBox="0 0 1200 615" role="img" aria-labelledby="title desc">',
-        '  <title id="title">OpenCode 完整长上下文解码速度（17k–204.6k）</title>',
-        f'  <desc id="desc">{len(completed)} 个完成步。{len(cached)} 个缓存复用步中位数 {mid:.1f} TPS。'
-        f'最长完成步 {longest.context:,} token，解码 {longest.tps:.1f} TPS；A39 在 >204.6k 死循环中断。</desc>',
+        '  <title id="title">长上下文解码速度</title>',
+        f'  <desc id="desc">{len(completed)} 轮完成请求。{len(cached)} 轮缓存复用中位数 {mid:.1f} TPS。'
+        f'最长上下文 {longest.context:,} token，解码 {longest.tps:.1f} TPS。</desc>',
         '  <rect width="1200" height="615" rx="16" fill="#F8FAFD"/>',
         '  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="20">',
     ]
@@ -289,11 +287,11 @@ def long_context_scatter(rows):
             svg.append(f'    <path d="M{px:.2f} {py-8.5:.2f} l8.5 8.5 -8.5 8.5 -8.5 -8.5 Z" '
                        f'fill="{orange}" stroke="#FFFFFF" stroke-width="1.2"/>')
 
-    label(50, 62, "完整长上下文解码速度（OpenCode）", ink, size=31, weight=650)
+    label(50, 62, "长上下文解码速度", ink, size=33, weight=650)
     marker(665, 53, True)
     label(682, 60, f"缓存复用（{len(cached)}）", ink, weight=550)
     marker(860, 53, False)
-    label(877, 60, f"冷启动/缓存重置（{len(cold)}）", ink, weight=550)
+    label(877, 60, f"冷启动 / 缓存重置（{len(cold)}）", ink, weight=550)
     label(52, 102, "TPS", muted, size=18, weight=600)
     for v in range(0, ymax + 1, 100):
         line(left, y(v), right, y(v))
@@ -308,35 +306,21 @@ def long_context_scatter(rows):
     line(x(118_000), y(mid), x(118_000), y(mid) - 66, blue, width=1.4)
     label(x(118_000), y(mid) - 75, f"缓存复用中位数 {mid:.1f} TPS", blue, "middle", 18, 600)
 
-    # A39 >204.6k 死循环中断边界
-    stop_x = x(207_000)
-    line(stop_x, top, stop_x, bottom, red, dashed=True, width=2.0)
-    label(stop_x - 12, top + 28, "A39 &gt;204.6k 死循环中断", red, "end", 18, 650)
-    label(stop_x - 12, top + 52, "151s · 0 字符正文", red, "end", 16, 400)
-
-    # 绘制所有完成步（先画重置/冷启动，再画缓存复用，避免遮挡关键蓝点）
+    # 先画重置/冷启动，再画缓存复用，避免遮挡关键蓝点
     for r in cold:
         marker(x(r.context), y(r.tps), False)
     for r in cached:
         marker(x(r.context), y(r.tps), True)
 
-    # 最高点 A07
-    label(x(highest.context), y(highest.tps) - 16, f"{highest.step} · {highest.tps:.1f}", blue, "middle", 18, 650)
+    # 最高点数值标注
+    label(x(highest.context), y(highest.tps) - 16, f"{highest.tps:.1f}", blue, "middle", 21, 650)
 
-    # 最低重置点 A30
-    label(x(lowest_cold.context), y(lowest_cold.tps) + 30, f"{lowest_cold.step} · {lowest_cold.tps:.1f}", orange, "middle", 18, 650)
-
-    # A27 160k 工具标签泄漏
-    lx, ly = x(leak.context), y(leak.tps)
-    line(lx, ly + 10, lx, ly + 74, muted, width=1.4)
-    label(lx - 8, ly + 94, f"{leak.step} · {leak.context:,}", ink, "end", 17, 600)
-    label(lx - 8, ly + 117, "工具标签泄漏（下轮恢复）", muted, "end", 16, 400)
-
-    # A38 最长完成步
+    # 最长完成点折线引导标注，避让右侧边缘及周边蓝点
     px, py = x(longest.context), y(longest.tps)
-    line(px, py + 10, px, py + 62, blue, width=1.4)
-    label(px - 8, py + 84, f"{longest.step} · {longest.context:,}", ink, "end", 17, 600)
-    label(px - 8, py + 107, f"{longest.tps:.1f} TPS", blue, "end", 18, 650)
+    line(px, py + 12, px, py + 56, blue, width=1.6)
+    line(px - 14, py + 56, px, py + 56, blue, width=1.6)
+    label(px - 22, py + 64, f"最长 {longest.context:,}", ink, "end", 21, 600)
+    label(px - 22, py + 92, f"{longest.tps:.1f} TPS", blue, "end", 22, 650)
 
     return "\n".join(svg + ["  </g>", "</svg>", ""])
 

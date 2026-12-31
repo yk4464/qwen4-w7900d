@@ -1,0 +1,66 @@
+{
+  "pack/compat-bf16.json": [
+    26038,
+    "1d9070b68e592e01d61a7238ff53f1df62d1510d2b357fcf26a54af3167e374e"
+  ],
+  "pack/conversions.json": [
+    106715,
+    "049ea8a0f5eb2973a1f179cfa89000d75d0590163e8e47e9deebf5a8133f9ffa"
+  ],
+  "pack/dense.bin": [
+    1868714496,
+    "91a03984bc98782ae1f8c616a865c805259c8e475168672500ab553d703fb561"
+  ],
+  "pack/index.txt": [
+    79235,
+    "024b7113f3711017c2865eb496250de6dd80bc5beb5e0778c8ad6a9a9ecabb38"
+  ],
+  "pack/native_experts.txt": [
+    2688,
+    "ca58e7f82aca2c8774a187676900f4e9fc2c08e611c1cb20efd949705c68f8ae"
+  ],
+  "pack/tokenizer/chat_template.jinja": [
+    11670,
+    "fa5c7fb06ab489f810663114f507c0473460162d89721c3b6b85081a1b65da4f"
+  ],
+  "pack/tokenizer/merges.txt": [
+    3353258,
+    "4ba698529766c7a2f5052083ea10cdf2485577f5237a332ee291054eb11e3332"
+  ],
+  "pack/tokenizer/token_type.json": [
+    744960,
+    "4b6efcb1612066847b5ad7522d44908d311484f022bd521f470daa621c29db36"
+  ],
+  "pack/tokenizer/tokenizer.json": [
+    523,
+    "c931255288f4b36a41a5dab6e5d764c139fd9b69e29711c6cef1839369b986d2"
+  ],
+  "pack/tokenizer/vocab.json": [
+    5737005,
+    "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
+  ],
+  "rt/dense.bin": [
+    67713024,
+    "cb512f573d974727a837ff88e91bc34069fe51882e778d8618a97375dea05bea"
+  ],
+  "rt/dense.txt": [
+    1634,
+    "0783d54a4d1627f8e01e880b65478b6c354c9f4ebb361757ed5e4436f7164197"
+  ],
+  "rt/experts.bin": [
+    452984832,
+    "c123e97c0b9d763cb3954f72882f55e6d3319ca54f586571283e834df0298f4b"
+  ],
+  "rt/experts.txt": [
+    88,
+    "88d7b3e5c3a0c240555d35623a8dbdea0e523dc6a2618a35d24580f389aadd86"
+  ],
+  "profile.bin": [
+    81944,
+    "2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c"
+  ],
+  "trunk40.gguf": [
+    18285919552,
+    "184a3811b5fbbbcf119095575f83b891a15647ade65552f6c7eec0c6f4ec818b"
+  ]
+}
