@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="615" viewBox="0 0 1200 615" role="img" aria-labelledby="title desc">
+  <title id="title">Qwen4 在 W7900D 上的输入长度与解码速度</title>
+  <desc id="desc">14 次成功长请求。单路中位数 431.2 TPS。最长输入 76,641 token，解码 431.2 TPS。</desc>
+  <rect width="1200" height="615" rx="16" fill="#F8FAFD"/>
+  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="20">
+    <text x="50.00" y="62.00" fill="#17283B" text-anchor="start" font-size="33" font-weight="650">输入长度与解码速度</text>
+    <circle cx="710.00" cy="53.00" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="728.00" y="60.00" fill="#17283B" text-anchor="start" font-size="20" font-weight="550">Strata 单路（13）</text>
+    <path d="M925.00 44.00 l9 9 -9 9 -9 -9 Z" fill="#B24E12"/>
+    <text x="943.00" y="60.00" fill="#17283B" text-anchor="start" font-size="20" font-weight="550">Radiance 批量（1）</text>
+    <text x="52.00" y="102.00" fill="#53657A" text-anchor="start" font-size="18" font-weight="600">TPS</text>
+    <path d="M112.00 514.00 L1130.00 514.00" fill="none" stroke="#D7E0E9" stroke-width="1.6"/>
+    <text x="93.00" y="521.00" fill="#53657A" text-anchor="end" font-size="20" font-weight="400">0</text>
+    <path d="M112.00 448.67 L1130.00 448.67" fill="none" stroke="#D7E0E9" stroke-width="1.6"/>
+    <text x="93.00" y="455.67" fill="#53657A" text-anchor="end" font-size="20" font-weight="400">100</text>
+    <path d="M112.00 383.33 L1130.00 383.33" fill="none" stroke="#D7E0E9" stroke-width="1.6"/>
+    <text x="93.00" y="390.33" fill="#53657A" text-anchor="end" font-size="20" font-weight="400">200</text>
+    <path d="M112.00 318.00 L1130.00 318.00" fill="none" stroke="#D7E0E9" stroke-width="1.6"/>
+    <text x="93.00" y="325.00" fill="#53657A" text-anchor="end" font-size="20" font-weight="400">300</text>
+    <path d="M112.00 252.67 L1130.00 252.67" fill="none" stroke="#D7E0E9" stroke-width="1.6"/>
+    <text x="93.00" y="259.67" fill="#53657A" text-anchor="end" font-size="20" font-weight="400">400</text>
+    <path d="M112.00 187.33 L1130.00 187.33" fill="none" stroke="#D7E0E9" stroke-width="1.6"/>
+    <text x="93.00" y="194.33" fill="#53657A" text-anchor="end" font-size="20" font-weight="400">500</text>
+    <path d="M112.00 122.00 L1130.00 122.00" fill="none" stroke="#D7E0E9" stroke-width="1.6"/>
+    <text x="93.00" y="129.00" fill="#53657A" text-anchor="end" font-size="20" font-weight="400">600</text>
+    <path d="M112.00 514.00 L112.00 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="112.00" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">0</text>
+    <path d="M239.25 514.00 L239.25 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="239.25" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">10,000</text>
+    <path d="M366.50 514.00 L366.50 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="366.50" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">20,000</text>
+    <path d="M493.75 514.00 L493.75 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="493.75" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">30,000</text>
+    <path d="M621.00 514.00 L621.00 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="621.00" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">40,000</text>
+    <path d="M748.25 514.00 L748.25 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="748.25" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">50,000</text>
+    <path d="M875.50 514.00 L875.50 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="875.50" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">60,000</text>
+    <path d="M1002.75 514.00 L1002.75 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="1002.75" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">70,000</text>
+    <path d="M1130.00 514.00 L1130.00 520.00" fill="none" stroke="#53657A" stroke-width="1.6"/>
+    <text x="1130.00" y="548.00" fill="#53657A" text-anchor="middle" font-size="19" font-weight="400">80,000</text>
+    <text x="621.00" y="589.00" fill="#17283B" text-anchor="middle" font-size="20" font-weight="550">输入长度（token）</text>
+    <path d="M112.00 232.28 L1130.00 232.28" fill="none" stroke="#145CCE" stroke-width="1.6" stroke-dasharray="7 6"/>
+    <text x="824.60" y="279.28" fill="#145CCE" text-anchor="start" font-size="20" font-weight="600">单路中位数 431.2</text>
+    <path d="M332.42 396.68 l9 9 -9 9 -9 -9 Z" fill="#B24E12"/>
+    <circle cx="334.47" cy="201.51" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="335.87" cy="243.98" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="343.85" cy="246.66" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="364.08" cy="233.72" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="412.60" cy="232.54" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="433.64" cy="175.05" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="513.51" cy="190.47" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="540.96" cy="228.36" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="670.63" cy="227.58" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="691.28" cy="232.74" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="727.58" cy="266.71" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="751.42" cy="218.82" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="1087.26" cy="232.28" r="6.4" fill="#145CCE" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="433.64" y="158.05" fill="#145CCE" text-anchor="middle" font-size="21" font-weight="650">518.8</text>
+    <text x="727.58" y="296.71" fill="#145CCE" text-anchor="middle" font-size="21" font-weight="650">378.5</text>
+    <text x="349.42" y="412.68" fill="#B24E12" text-anchor="start" font-size="20" font-weight="650">165.8</text>
+    <path d="M1087.26 220.28 L1087.26 182.28" fill="none" stroke="#145CCE" stroke-width="1.6"/>
+    <path d="M1073.26 182.28 L1087.26 182.28" fill="none" stroke="#145CCE" stroke-width="1.6"/>
+    <text x="1062.26" y="157.28" fill="#17283B" text-anchor="end" font-size="22" font-weight="600">最长输入 76,641</text>
+    <text x="1062.26" y="209.28" fill="#145CCE" text-anchor="end" font-size="23" font-weight="650">431.2 TPS</text>
+  </g>
+</svg>

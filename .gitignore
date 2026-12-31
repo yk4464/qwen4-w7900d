@@ -1,0 +1,13 @@
+# 只跟踪经过脱敏审阅的统计材料。
+*
+!/.gitignore
+!/README.md
+!/data/
+!/data/requests.csv
+!/docs/
+!/docs/method.md
+!/scripts/
+!/scripts/report.py
+!/assets/
+!/assets/readme/
+!/assets/readme/decode.svg
